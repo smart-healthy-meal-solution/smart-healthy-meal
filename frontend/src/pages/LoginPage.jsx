@@ -12,7 +12,7 @@ export default function LoginPage() {
         setError("");
 
         // Basic validation
-        if (!email || !password) {
+        if (!email || !password.trim()) {
             setError('Please enter both email and password.');
             return;
         }
