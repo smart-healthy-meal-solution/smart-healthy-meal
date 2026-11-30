@@ -22,7 +22,7 @@ export default function LoginPage() {
             return;
         }
 
-        if (password.length < 6) {
+        if (password.length < 10) {
             setError("Password must be at least 6 characters.");
             return;
         }
@@ -101,4 +101,87 @@ export default function LoginPage() {
             </form>
         </div>
     );
+}
+
+const styles = {
+    container: {
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: "#f3f4f6",
+        fontFamily: "system-ui, -apple-system, sans-serif",
+        padding: "16px",
+    },
+    card: {
+        width: "100%",
+        maxWidth: "380px",
+        backgroundColor: "#ffffff",
+        padding: "32px",
+        borderRadius: "12px",
+        boxShadow: "0 4px 16px rgba(0, 0, 0, 0.08)",
+    },
+    title: {
+        margin: "0 0 6px",
+        fontSize: "24px",
+        color: "#111827",
+    },
+    subtitle: {
+        margin: "0 0 24px",
+        fontSize: "14px",
+        color: "#6b7280",
+    },
+    error: {
+        backgroundColor: "#fee2e2",
+        color: "#b91c1c",
+        padding: "10px 12px",
+        borderRadius: "8px",
+        fontSize: "14px",
+        marginBottom: "16px",
+    },
+    group: {
+        marginBottom: "16px",
+    },
+    label: {
+        display: "block",
+        marginBottom: "6px",
+        fontSize: "14px",
+        fontWeight: "500",
+        color: "#374151",
+    },
+    input: {
+        width: "100%",
+        padding: "10px 12px",
+        fontSize: "15px",
+        border: "1px solid #d1d5db",
+        borderRadius: "8px",
+        boxSizing: "border-box",
+    },
+    passwordWrapper: {
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+    },
+    toggleBtn: {
+        position: "absolute",
+        right: "10px",
+        background: "none",
+        border: "none",
+        color: "#2563eb",
+        fontSize: "13px",
+        fontWeight: "600",
+        cursor: "pointer",
+    },
+    button: {
+        width: "100%",
+        padding: "11px",
+        marginTop: "8px",
+        backgroundColor: "#2563eb",
+        color: "#ffffff",
+        border: "none",
+        borderRadius: "8px",
+        fontSize: "15px",
+        fontWeight: "600",
+        cursor: "pointer",
+    },
 }
