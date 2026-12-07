@@ -1,0 +1,68 @@
+:root {
+  /* Core Palette */
+  --primary: #3CB371;         /* Main buttons, active states, user chat bubble */
+  --primary-hover: #2E8B57;   /* Slightly darker green when hovering primary buttons */
+  --secondary: #A5D6A7;       /* Secondary buttons, borders, dividers */
+  --accent: #98FB98;          /* Calorie badges, AI tags, loyalty stamps */
+  --bg-page: #E0F7FA;         /* Main website background */
+  --bg-card: #FFFFFF;         /* Meal cards, forms, AI chat bubble, navbar */
+
+  /* Text & Shadows */
+  --text-main: #1E293B;       /* Headings & primary text */
+  --text-muted: #475569;      /* Subtitles & descriptions */
+  --text-on-primary: #FFFFFF; /* White text on #3CB371 buttons */
+  --card-shadow: 0 4px 12px rgba(30, 41, 59, 0.06);
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+}
+
+/* Reusable Button Classes for All Teammates */
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--text-on-primary);
+  border: none;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  border: 2px solid var(--secondary);
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background-color: var(--secondary);
+}
+
+/* Reusable Nutrition / Tag Badge */
+.badge-mint {
+  background-color: var(--accent);
+  color: var(--text-main);
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
