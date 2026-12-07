@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 import MenuPage from './pages/MenuPage';
 import CartPage from './pages/CartPage';
 import ProfilePage from './pages/ProfilePage';
@@ -32,6 +33,7 @@ export default function App() {
 
           {/* Protected Routes (Must be logged in) */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/register" element={<RegisterPage />} />
             <Route path="/menu" element={<MenuPage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/cart" element={<CartPage />} />

@@ -3,7 +3,8 @@ import '../styles/layout.css';
 
 export default function Footer() {
   const location = useLocation();
-  const isLoginPage = location.pathname === '/login';
+  const isAuthOrOnboarding =
+    location.pathname === '/login' || location.pathname === '/register';
 
   return (
     <footer className="footer">
@@ -13,7 +14,7 @@ export default function Footer() {
           <p>Personalized nutrition &amp; AI-guided meal ordering.</p>
         </div>
 
-        {!isLoginPage && (
+        {!isAuthOrOnboarding && (
           <div className="footer-links">
             <Link to="/menu">Healthy Menu</Link>
             <Link to="/chat">AI Meal Assistant</Link>

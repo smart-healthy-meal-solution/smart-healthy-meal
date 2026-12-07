@@ -22,40 +22,29 @@ export default function LoginPage() {
 
     try {
       if (isSignUp) {
-        const { error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { username },
-          },
-        });
+          const { data, error: signUpError } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { username },
+            },
+          });
 
-        if (signUpError) {
-          setError(signUpError.message);
-        } else {
-          setMessage(
-            "Account created! Check your email to confirm (or log in if confirmation is disabled)."
-          );
-          setIsSignUp(false);
+          if (signUpError) {
+            setError(signUpError.message);
+          } else if (data?.session) {
+            navigate("/register");
+          } else {
+            setMessage("Account created! Please disable 'Confirm email' in Supabase or verify your inbox before logging in.");
+            setIsSignUp(false);
+          }
         }
-      } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (signInError) {
-          setError(signInError.message);
-        } else {
-          navigate("/menu");
-        }
+      } catch (err) {
+        setError(err.message || "An unexpected error occurred.");
+      } finally {
+        setLoading(false);
       }
-    } catch (err) {
-      setError(err.message || "An unexpected error occurred.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
 
   return (
     <div className="auth-container">

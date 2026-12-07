@@ -5,7 +5,8 @@ import '../styles/layout.css';
 export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
-  const isLoginPage = location.pathname === '/login';
+  const isAuthOrOnboarding =
+    location.pathname === '/login' || location.pathname === '/register';
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -15,12 +16,12 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-container">
-        <NavLink to={isLoginPage ? '/login' : '/menu'} className="navbar-brand">
+        <NavLink to={isAuthOrOnboarding ? '/login' : '/menu'} className="navbar-brand">
           <span className="brand-dot"></span>
           Smart Healthy Meal
         </NavLink>
 
-        {!isLoginPage && (
+        {!isAuthOrOnboarding && (
           <>
             <nav className="navbar-links">
               <NavLink to="/menu" className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}>

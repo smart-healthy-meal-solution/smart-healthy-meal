@@ -1,231 +1,268 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../services/supabaseClient";
+import "../styles/register.css";
 
-export default function Register() {
-    const navigate = useNavigate();
-    // Auth & Profile State
-    const [formData, setFormData] = useState({
-        email: "",
-        password: "",
-        age: "",
-        gender: "",
-        activityLevel: "moderate",
-        weight: "",
-        height: "",
-        weightGoal: "maintain",
-    });
+const BIG_9_ALLERGENS = [
+  "Milk",
+  "Eggs",
+  "Fish",
+  "Crustacean shellfish",
+  "Tree nuts",
+  "Peanuts",
+  "Wheat",
+  "Soybeans",
+  "Sesame",
+];
 
+const WEIGHT_GOALS = [
+  { value: "Lose weight", label: "Lose weight", desc: "Calorie deficit for steady fat loss" },
+  { value: "Maintain weight", label: "Maintain weight", desc: "Balanced calories to keep current weight" },
+  { value: "Gain weight", label: "Gain weight", desc: "Calorie surplus for healthy weight/muscle gain" },
+];
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+export default function RegistrationPage() {
+  const navigate = useNavigate();
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
+  const [activityLevels, setActivityLevels] = useState([]);
+  const [age, setAge] = useState("");
+  const [gender, setGender] = useState("");
+  const [activityLevelId, setActivityLevelId] = useState("");
+  const [weight, setWeight] = useState("");
+  const [height, setHeight] = useState("");
+  const [allergies, setAllergies] = useState([]);
+  const [weightGoal, setWeightGoal] = useState("Maintain weight");
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setLoading(true);
-        setError(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-        try {
-            // 1. Register user in Supabase Auth
-            const { data: authData, error: authError } = await supabase.auth.signUp({
-                email: formData.email,
-                password: formData.password,
-            });
+  useEffect(() => {
+    const fetchActivityLevels = async () => {
+      const { data, error: fetchError } = await supabase
+        .from("ActivityLevel")
+        .select("*")
+        .order("id", { ascending: true });
 
-            if (authError) throw authError;
-
-            // 2. Insert health metrics into a 'profiles' table
-            if (authData?.user) {
-                const { error: profileError } = await supabase
-                    .from("profiles")
-                    .insert([
-                        {
-                            id: authData.user.id,
-                            age: parseInt(formData.age, 10),
-                            gender: formData.gender,
-                            activity_level: formData.activityLevel,
-                            weight_kg: parseFloat(formData.weight),
-                            height_cm: parseFloat(formData.height),
-                            weight_goal: formData.weightGoal,
-                        },
-                    ]);
-
-                if (profileError) throw profileError;
-            }
-
-            // Redirect upon success
-            navigate("/dashboard");
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
+      if (!fetchError && data) {
+        setActivityLevels(data);
+        if (data.length > 0) {
+          setActivityLevelId(String(data[0].id));
         }
+      }
     };
 
-    return (
-        <div style={{ maxWidth: "450px", margin: "2rem auto", padding: "1.5rem", border: "1px solid #ccc", borderRadius: "8px" }}>
-            <h2>Create Your Account</h2>
-            {error && <p style={{ color: "red" }}>{error}</p>}
+    fetchActivityLevels();
+  }, []);
 
-            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                {/* Account Credentials */}
-                <div>
-                    <label htmlFor="email">Email</label>
-                    <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        required
-                        value={formData.email}
-                        onChange={handleChange}
-                        style={{ width: "100%", padding: "0.5rem" }}
-                    />
-                </div>
-
-                <div>
-                    <label htmlFor="password">Password</label>
-                    <input
-                        id="password"
-                        type="password"
-                        name="password"
-                        required
-                        minLength={6}
-                        value={formData.password}
-                        onChange={handleChange}
-                        style={{ width: "100%", padding: "0.5rem" }}
-                    />
-                </div>
-
-                {/* Age */}
-                <div>
-                    <label htmlFor="age">Age</label>
-                    <input
-                        id="age"
-                        type="number"
-                        name="age"
-                        min="13"
-                        max="120"
-                        required
-                        value={formData.age}
-                        onChange={handleChange}
-                        style={{ width: "100%", padding: "0.5rem" }}
-                    />
-                </div>
-
-                {/* Gender */}
-                <div>
-                    <label htmlFor="gender">Gender</label>
-                    <select
-                        id="gender"
-                        name="gender"
-                        required
-                        value={formData.gender}
-                        onChange={handleChange}
-                        style={{ width: "100%", padding: "0.5rem" }}
-                    >
-                        <option value="" disabled>Select gender</option>
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-
-                {/* Weight (kg) */}
-                <div>
-                    <label htmlFor="weight">Weight (kg)</label>
-                    <input
-                        id="weight"
-                        type="number"
-                        name="weight"
-                        step="0.1"
-                        min="20"
-                        max="500"
-                        required
-                        value={formData.weight}
-                        onChange={handleChange}
-                        style={{ width: "100%", padding: "0.5rem" }}
-                    />
-                </div>
-
-                {/* Height (cm) */}
-                <div>
-                    <label htmlFor="height">Height (cm)</label>
-                    <input
-                        id="height"
-                        type="number"
-                        name="height"
-                        step="0.1"
-                        min="50"
-                        max="300"
-                        required
-                        value={formData.height}
-                        onChange={handleChange}
-                        style={{ width: "100%", padding: "0.5rem" }}
-                    />
-                </div>
-
-                {/* Radio Buttons: Activity Level */}
-                <fieldset style={{ border: "1px solid #ddd", padding: "0.75rem", borderRadius: "4px" }}>
-                    <legend>Activity Level</legend>
-                    {[
-                        { value: "sedentary", label: "Sedentary (little to no exercise)" },
-                        { value: "light", label: "Lightly active (1–3 days/week)" },
-                        { value: "moderate", label: "Moderately active (3–5 days/week)" },
-                        { value: "active", label: "Very active (6–7 days/week)" },
-                    ].map((option) => (
-                        <label key={option.value} style={{ display: "block", marginBottom: "0.4rem" }}>
-                            <input
-                                type="radio"
-                                name="activityLevel"
-                                value={option.value}
-                                checked={formData.activityLevel === option.value}
-                                onChange={handleChange}
-                                style={{ marginRight: "0.5rem" }}
-                            />
-                            {option.label}
-                        </label>
-                    ))}
-                </fieldset>
-
-                {/* Radio Buttons: Weight Goal */}
-                <fieldset style={{ border: "1px solid #ddd", padding: "0.75rem", borderRadius: "4px" }}>
-                    <legend>Weight Goal</legend>
-                    {[
-                        { value: "lose", label: "Lose weight" },
-                        { value: "maintain", label: "Maintain weight" },
-                        { value: "gain", label: "Gain weight" },
-                    ].map((option) => (
-                        <label key={option.value} style={{ display: "block", marginBottom: "0.4rem" }}>
-                            <input
-                                type="radio"
-                                name="weightGoal"
-                                value={option.value}
-                                checked={formData.weightGoal === option.value}
-                                onChange={handleChange}
-                                style={{ marginRight: "0.5rem" }}
-                            />
-                            {option.label}
-                        </label>
-                    ))}
-                </fieldset>
-
-                <button
-                    type="submit"
-                    disabled={loading}
-                    style={{ padding: "0.75rem", backgroundColor: "#2563eb", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
-                >
-                    {loading ? "Registering..." : "Complete Registration"}
-                </button>
-            </form>
-        </div>
-
+  const handleAllergyToggle = (allergen) => {
+    setAllergies((prev) =>
+      prev.includes(allergen)
+        ? prev.filter((item) => item !== allergen)
+        : [...prev, allergen]
     );
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error("Session expired. Please log in again.");
+      }
+
+      // Save profile details into your public "Users" table
+      const { error: dbError } = await supabase.from("Users").upsert({
+        id: user.id,
+        email: user.email,
+        username: user.user_metadata?.username || "",
+        age: Number(age),
+        gender,
+        activity_level_id: Number(activityLevelId),
+        weight: parseFloat(weight),
+        height: parseFloat(height),
+        allergies,
+        weight_goal: weightGoal,
+      });
+
+      if (dbError) {
+        throw dbError;
+      }
+
+      navigate("/menu");
+    } catch (err) {
+      setError(err.message || "Failed to save health profile.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="reg-container">
+      <div className="reg-card">
+        <span className="reg-badge">Step 2 of 2 • Health Profile</span>
+        <h2>Complete Your Profile</h2>
+        <p className="reg-subtitle">
+          Tell us about yourself so our AI Nutritionist can calculate your daily calories and filter allergens.
+        </p>
+
+        {error && <div className="reg-alert error">{error}</div>}
+
+        <form onSubmit={handleSubmit} className="reg-form">
+          {/* Age & Gender */}
+          <div className="reg-row">
+            <div className="form-group">
+              <label htmlFor="age">Age</label>
+              <input
+                id="age"
+                type="number"
+                min="12"
+                max="120"
+                placeholder="e.g. 21"
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="gender">Gender</label>
+              <select
+                id="gender"
+                value={gender}
+                onChange={(e) => setGender(e.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  Select gender
+                </option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Weight & Height */}
+          <div className="reg-row">
+            <div className="form-group">
+              <label htmlFor="weight">Weight (kg)</label>
+              <input
+                id="weight"
+                type="number"
+                step="0.1"
+                min="20"
+                max="300"
+                placeholder="e.g. 65.5"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="height">Height (cm)</label>
+              <input
+                id="height"
+                type="number"
+                step="0.1"
+                min="100"
+                max="250"
+                placeholder="e.g. 172"
+                value={height}
+                onChange={(e) => setHeight(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          {/* Activity Level Radio Buttons (from Supabase ActivityLevel table) */}
+          <div className="form-group">
+            <label>Activity Level</label>
+            <div className="radio-stack">
+              {activityLevels.map((level) => (
+                <label
+                  key={level.id}
+                  className={`radio-card ${
+                    String(activityLevelId) === String(level.id) ? "selected" : ""
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="activityLevel"
+                    value={level.id}
+                    checked={String(activityLevelId) === String(level.id)}
+                    onChange={(e) => setActivityLevelId(e.target.value)}
+                    required
+                  />
+                  <div className="radio-info">
+                    <span className="radio-title">{level.LevelName}</span>
+                    <span className="radio-desc">{level.Description}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Weight Goal Radio Buttons */}
+          <div className="form-group">
+            <label>Weight Goal</label>
+            <div className="radio-grid-3">
+              {WEIGHT_GOALS.map((goal) => (
+                <label
+                  key={goal.value}
+                  className={`radio-card ${weightGoal === goal.value ? "selected" : ""}`}
+                >
+                  <input
+                    type="radio"
+                    name="weightGoal"
+                    value={goal.value}
+                    checked={weightGoal === goal.value}
+                    onChange={(e) => setWeightGoal(e.target.value)}
+                    required
+                  />
+                  <div className="radio-info">
+                    <span className="radio-title">{goal.label}</span>
+                    <span className="radio-desc">{goal.desc}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Big 9 Allergies Checkboxes */}
+          <div className="form-group">
+            <label>Allergies (Big 9 — check all that apply)</label>
+            <div className="checkbox-grid">
+              {BIG_9_ALLERGENS.map((allergen) => {
+                const isChecked = allergies.includes(allergen);
+                return (
+                  <label
+                    key={allergen}
+                    className={`checkbox-pill ${isChecked ? "checked" : ""}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => handleAllergyToggle(allergen)}
+                    />
+                    <span>{allergen}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <button type="submit" className="reg-btn" disabled={loading}>
+            {loading ? "Saving Profile..." : "Complete Registration"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
 }
