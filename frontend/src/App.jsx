@@ -8,6 +8,7 @@ import MenuPage from './pages/MenuPage';
 import CartPage from './pages/CartPage';
 import ProfilePage from './pages/ProfilePage';
 import ChatPage from './pages/ChatPage';
+import HomePage from './pages/HomePage';
 
 function MainLayout() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
           {/* Protected Routes (Must be logged in) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/home" element={<HomePage />} />
             <Route path="/menu" element={<MenuPage />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/cart" element={<CartPage />} />

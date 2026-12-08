@@ -48,7 +48,7 @@ export default function LoginPage() {
           if (signInError) {
             setError(signInError.message);
           } else {
-            navigate("/menu");
+            navigate("/home");
           }
         }
       } catch (err) {
