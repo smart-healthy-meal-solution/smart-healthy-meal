@@ -1,13 +1,14 @@
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import ProtectedRoute from './components/ProtectedRoute';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import MenuPage from './pages/MenuPage';
-import CartPage from './pages/CartPage';
-import ProfilePage from './pages/ProfilePage';
-import ChatPage from './pages/ChatPage';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import MenuPage from "./pages/MenuPage";
+import CartPage from "./pages/CartPage";
+import ProfilePage from "./pages/ProfilePage";
+import ChatPage from "./pages/ChatPage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
 
 function MainLayout() {
   return (
@@ -25,19 +26,28 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
 
+        {/* Public Route — NO Navbar or Footer */}
+        <Route path="/login" element={<LoginPage />} />
+
+        {/* Protected Onboarding — uncomment this & remove /register below if you also want NO Navbar on /register */}
+        {/* <Route element={<ProtectedRoute />}>
+          <Route path="/register" element={<RegisterPage />} />
+        </Route> */}
+
+        {/* App Routes WITH Navbar & Footer */}
         <Route element={<MainLayout />}>
-          {/* Public Route (Anyone can access) */}
-          <Route path="/login" element={<LoginPage />} />
-
-          {/* Protected Routes (Must be logged in) */}
           <Route element={<ProtectedRoute />}>
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/menu" element={<MenuPage />} />
-            <Route path="/chat" element={<ChatPage />} />
-            <Route path="/cart" element={<CartPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/menu" element={<MenuPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute adminOnly={true} />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
           </Route>
         </Route>
       </Routes>

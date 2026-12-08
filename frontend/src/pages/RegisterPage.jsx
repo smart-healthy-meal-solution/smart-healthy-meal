@@ -91,6 +91,7 @@ export default function RegistrationPage() {
       // Save profile details using exact database column names matching your trigger schema
       const { error: dbError } = await supabase.from("Users").insert([
   {
+    UserID: user.id, // Must match auth.users.id
     Username: user.user_metadata?.username || "",
     Email: user.email,
     PhoneNumber: phoneNumber,
