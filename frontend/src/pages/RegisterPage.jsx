@@ -39,12 +39,12 @@ export default function RegistrationPage() {
       const { data: activityData, error: activityError } = await supabase
         .from("ActivityLevel")
         .select("*")
-        .order("id", { ascending: true });
+        .order("ActivityLevelID", { ascending: true });
 
       if (!activityError && activityData) {
         setActivityLevels(activityData);
         if (activityData.length > 0) {
-          setActivityLevelId(String(activityData[0].id));
+          setActivityLevelId(String(activityData[0].ActivityLevelID));
         }
       }
 
@@ -215,16 +215,16 @@ export default function RegistrationPage() {
             <div className="radio-stack">
               {activityLevels.map((level) => (
                 <label
-                  key={level.id}
+                  key={level.ActivityLevelID}
                   className={`radio-card ${
-                    String(activityLevelId) === String(level.id) ? "selected" : ""
+                    String(activityLevelId) === String(level.ActivityLevelID) ? "selected" : ""
                   }`}
                 >
                   <input
                     type="radio"
                     name="activityLevel"
-                    value={level.id}
-                    checked={String(activityLevelId) === String(level.id)}
+                    value={level.ActivityLevelID}
+                    checked={String(activityLevelId) === String(level.ActivityLevelID)}
                     onChange={(e) => setActivityLevelId(e.target.value)}
                     required
                   />
