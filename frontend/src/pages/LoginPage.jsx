@@ -67,12 +67,12 @@ export default function LoginPage() {
         .maybeSingle();
 
       if (!userRecord || !userRecord.Age) {
-        navigate("/register", { replace: true });
-      } else if (userRecord.Admin) {
-        navigate("/admin", { replace: true });
-      } else {
-        navigate("/menu", { replace: true });
-      }
+  navigate("/register", { replace: true });
+} else if (userRecord.Admin) {
+  navigate("/admin", { replace: true }); // Change to "/home" if admins should also land on Home first
+} else {
+  navigate("/home", { replace: true });
+}
     }
   } catch (err) {
     setError(err.message || "Login failed.");

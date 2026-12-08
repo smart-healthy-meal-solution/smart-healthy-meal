@@ -60,7 +60,7 @@ export default function ProtectedRoute({ adminOnly = false }) {
     };
   }, [location.pathname]);
 
-  if (loading || (!hasProfile && checkedPath !== location.pathname)) {
+  if (loading || (!hasProfile && !isAdmin && checkedPath !== location.pathname)) {
     return (
       <div style={{ textAlign: "center", padding: "3rem", color: "var(--text-muted)" }}>
         Checking authentication...
@@ -72,17 +72,24 @@ export default function ProtectedRoute({ adminOnly = false }) {
     return <Navigate to="/login" replace />;
   }
 
-  if (!hasProfile && location.pathname !== "/register") {
+  // Admins never need or get access to /register
+  if (isAdmin && location.pathname === "/register") {
+    return <Navigate to="/admin" replace />;
+  }
+
+  // Only force normal (non-admin) users to finish /register
+  if (!isAdmin && !hasProfile && location.pathname !== "/register") {
     return <Navigate to="/register" replace />;
   }
 
-  if (hasProfile && location.pathname === "/register") {
-    return <Navigate to={isAdmin ? "/admin" : "/profile"} replace />;
+  // Normal users who already completed registration can't revisit /register
+  if (!isAdmin && hasProfile && location.pathname === "/register") {
+    return <Navigate to="/home" replace />;
   }
 
   // Block non-admins from admin routes
   if (adminOnly && !isAdmin) {
-    return <Navigate to="/menu" replace />;
+    return <Navigate to="/home" replace />;
   }
 
   return <Outlet context={{ isAdmin }} />;

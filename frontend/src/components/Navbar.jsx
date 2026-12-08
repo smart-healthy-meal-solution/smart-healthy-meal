@@ -1,16 +1,21 @@
 import { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { supabase } from "../services/supabaseClient";
-// Re-add your CSS import if your original Navbar had one, e.g.:
-// import "../styles/navbar.css";
 
 export default function Navbar() {
+  const navigate = useNavigate();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const checkAdmin = async (user) => {
+    let isMounted = true;
+
+    const checkUserAndRole = async (user) => {
       if (!user) {
-        setIsAdmin(false);
+        if (isMounted) {
+          setIsLoggedIn(false);
+          setIsAdmin(false);
+        }
         return;
       }
 
@@ -20,25 +25,50 @@ export default function Navbar() {
         .eq("UserID", user.id)
         .maybeSingle();
 
-      setIsAdmin(Boolean(userRecord?.Admin));
+      if (isMounted) {
+        setIsLoggedIn(true);
+        setIsAdmin(Boolean(userRecord?.Admin));
+      }
     };
 
     supabase.auth.getUser().then(({ data: { user } }) => {
-      checkAdmin(user);
+      checkUserAndRole(user);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      checkAdmin(session?.user ?? null);
+      checkUserAndRole(session?.user ?? null);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setIsLoggedIn(false);
+    setIsAdmin(false);
+    navigate("/login", { replace: true });
+  };
+
+  if (!isLoggedIn) {
+    return null;
+  }
 
   return (
     <header className="navbar">
       <nav className="navbar-links">
+        
+        <NavLink
+          to="/home"
+          className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}
+        >
+          Home
+        </NavLink>
+
         <NavLink
           to="/menu"
           className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")}
@@ -63,6 +93,7 @@ export default function Navbar() {
         >
           Profile
         </NavLink>
+
         {isAdmin && (
           <NavLink
             to="/admin"
@@ -71,6 +102,21 @@ export default function Navbar() {
             Admin Dashboard
           </NavLink>
         )}
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="nav-item nav-logout-btn"
+          style={{
+            background: "transparent",
+            border: "1px solid currentColor",
+            borderRadius: "6px",
+            padding: "0.35rem 0.75rem",
+            cursor: "pointer",
+          }}
+        >
+          Logout
+        </button>
       </nav>
     </header>
   );
