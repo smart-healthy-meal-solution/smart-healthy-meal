@@ -39,6 +39,18 @@ export default function LoginPage() {
             setIsSignUp(false);
           }
         }
+        else {
+          const { error: signInError } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+
+          if (signInError) {
+            setError(signInError.message);
+          } else {
+            navigate("/menu");
+          }
+        }
       } catch (err) {
         setError(err.message || "An unexpected error occurred.");
       } finally {
