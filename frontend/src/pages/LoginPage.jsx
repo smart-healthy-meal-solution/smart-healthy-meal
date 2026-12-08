@@ -45,6 +45,42 @@ export default function LoginPage() {
             password,
           });
 
+          const handleLogin = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  setError("");
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+  email: email,
+  password,
+});
+
+    if (error) throw error;
+
+    const user = data.user;
+    if (user) {
+      const { data: userRecord } = await supabase
+        .from("Users")
+        .select("Admin, Age")
+        .eq("UserID", user.id)
+        .maybeSingle();
+
+      if (!userRecord || !userRecord.Age) {
+        navigate("/register", { replace: true });
+      } else if (userRecord.Admin) {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/menu", { replace: true });
+      }
+    }
+  } catch (err) {
+    setError(err.message || "Login failed.");
+  } finally {
+    setLoading(false);
+  }
+};
+
           if (signInError) {
             setError(signInError.message);
           } else {

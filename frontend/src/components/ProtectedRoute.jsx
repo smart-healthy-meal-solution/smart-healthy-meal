@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { supabase } from '../services/supabaseClient';
+import { useEffect, useState } from "react";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { supabase } from "../services/supabaseClient";
 
-export default function ProtectedRoute() {
+export default function ProtectedRoute({ adminOnly = false }) {
   const [session, setSession] = useState(null);
   const [hasProfile, setHasProfile] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [checkedPath, setCheckedPath] = useState(null);
   const location = useLocation();
@@ -17,6 +18,7 @@ export default function ProtectedRoute() {
         if (isMounted) {
           setSession(null);
           setHasProfile(false);
+          setIsAdmin(false);
           setCheckedPath(location.pathname);
           setLoading(false);
         }
@@ -24,20 +26,19 @@ export default function ProtectedRoute() {
       }
 
       const { data, error } = await supabase
-        .from('Users')
-        .select('UserID, Age')
-        .ilike('Email', currentSession.user.email)
+        .from("Users")
+        .select("UserID, Age, Admin")
+        .eq("UserID", currentSession.user.id)
         .maybeSingle();
 
-      console.log('ProtectedRoute check:', {
-        email: currentSession.user.email,
-        data,
-        error,
-      });
+      if (error) {
+        console.error("ProtectedRoute check error:", error.message);
+      }
 
       if (isMounted) {
         setSession(currentSession);
         setHasProfile(Boolean(data && data.Age));
+        setIsAdmin(Boolean(data?.Admin));
         setCheckedPath(location.pathname);
         setLoading(false);
       }
@@ -61,7 +62,7 @@ export default function ProtectedRoute() {
 
   if (loading || (!hasProfile && checkedPath !== location.pathname)) {
     return (
-      <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
+      <div style={{ textAlign: "center", padding: "3rem", color: "var(--text-muted)" }}>
         Checking authentication...
       </div>
     );
@@ -71,13 +72,18 @@ export default function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  if (!hasProfile && location.pathname !== '/register') {
+  if (!hasProfile && location.pathname !== "/register") {
     return <Navigate to="/register" replace />;
   }
 
-  if (hasProfile && location.pathname === '/register') {
-    return <Navigate to="/profile" replace />;
+  if (hasProfile && location.pathname === "/register") {
+    return <Navigate to={isAdmin ? "/admin" : "/profile"} replace />;
   }
 
-  return <Outlet />;
+  // Block non-admins from admin routes
+  if (adminOnly && !isAdmin) {
+    return <Navigate to="/menu" replace />;
+  }
+
+  return <Outlet context={{ isAdmin }} />;
 }
