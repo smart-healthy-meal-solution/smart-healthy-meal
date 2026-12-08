@@ -49,6 +49,26 @@
   margin-bottom: 1.25rem;
 }
 
+.reg-form input[type="number"],
+.reg-form input[type="tel"],
+.reg-form select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1.5px solid var(--secondary);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: var(--text-main);
+  background-color: var(--bg-card);
+}
+
+.reg-form input[type="number"]:focus,
+.reg-form input[type="tel"]:focus,
+.reg-form select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(60, 179, 113, 0.18);
+}
+
 .reg-form > .form-group > label,
 .reg-row .form-group > label {
   display: block;

@@ -15,43 +15,54 @@ const BIG_9_ALLERGENS = [
   "Sesame",
 ];
 
-const WEIGHT_GOALS = [
-  { value: "Lose weight", label: "Lose weight", desc: "Calorie deficit for steady fat loss" },
-  { value: "Maintain weight", label: "Maintain weight", desc: "Balanced calories to keep current weight" },
-  { value: "Gain weight", label: "Gain weight", desc: "Calorie surplus for healthy weight/muscle gain" },
-];
-
 export default function RegistrationPage() {
   const navigate = useNavigate();
 
   const [activityLevels, setActivityLevels] = useState([]);
+  const [weightGoals, setWeightGoals] = useState([]);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("");
   const [activityLevelId, setActivityLevelId] = useState("");
+  const [weightGoalId, setWeightGoalId] = useState("");
   const [weight, setWeight] = useState("");
   const [height, setHeight] = useState("");
   const [allergies, setAllergies] = useState([]);
-  const [weightGoal, setWeightGoal] = useState("Maintain weight");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const fetchActivityLevels = async () => {
-      const { data, error: fetchError } = await supabase
+    const fetchData = async () => {
+      // 1. Fetch Activity Levels from Supabase
+      const { data: activityData, error: activityError } = await supabase
         .from("ActivityLevel")
         .select("*")
         .order("id", { ascending: true });
 
-      if (!fetchError && data) {
-        setActivityLevels(data);
-        if (data.length > 0) {
-          setActivityLevelId(String(data[0].id));
+      if (!activityError && activityData) {
+        setActivityLevels(activityData);
+        if (activityData.length > 0) {
+          setActivityLevelId(String(activityData[0].id));
+        }
+      }
+
+      // 2. Fetch Weight Goals from Supabase
+      const { data: goalData, error: goalError } = await supabase
+        .from("WeightGoal")
+        .select("*")
+        .order("WeightGoalID", { ascending: true });
+
+      if (!goalError && goalData) {
+        setWeightGoals(goalData);
+        if (goalData.length > 0) {
+          setWeightGoalId(String(goalData[0].WeightGoalID));
         }
       }
     };
 
-    fetchActivityLevels();
+    fetchData();
   }, []);
 
   const handleAllergyToggle = (allergen) => {
@@ -77,25 +88,29 @@ export default function RegistrationPage() {
         throw new Error("Session expired. Please log in again.");
       }
 
-      // Save profile details into your public "Users" table
-      const { error: dbError } = await supabase.from("Users").upsert({
-        id: user.id,
-        email: user.email,
-        username: user.user_metadata?.username || "",
-        age: Number(age),
-        gender,
-        activity_level_id: Number(activityLevelId),
-        weight: parseFloat(weight),
-        height: parseFloat(height),
-        allergies,
-        weight_goal: weightGoal,
-      });
+      // Save profile details using exact database column names matching your trigger schema
+      const { error: dbError } = await supabase.from("Users").insert([
+  {
+    Username: user.user_metadata?.username || "",
+    Email: user.email,
+    PhoneNumber: phoneNumber,
+    Admin: false,
+    Weight: parseFloat(weight),
+    Height: parseFloat(height),
+    Age: parseInt(age, 10),
+    Gender: gender,
+    ActivityLevelID: parseInt(activityLevelId, 10),
+    WeightGoalID: parseInt(weightGoalId, 10),
+    StampBalance: 0,
+    // Allergies: allergies,
+  },
+]);
 
       if (dbError) {
         throw dbError;
       }
 
-      navigate("/menu");
+      navigate("/profile");
     } catch (err) {
       setError(err.message || "Failed to save health profile.");
     } finally {
@@ -115,6 +130,18 @@ export default function RegistrationPage() {
         {error && <div className="reg-alert error">{error}</div>}
 
         <form onSubmit={handleSubmit} className="reg-form">
+        <div className="form-group">
+        {/* phone number */}
+        <label htmlFor="phoneNumber">Phone Number</label>
+          <input
+            id="phoneNumber"
+            type="tel"
+            placeholder="e.g. 91234567"
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value)}
+            required
+          />
+      </div>
           {/* Age & Gender */}
           <div className="reg-row">
             <div className="form-group">
@@ -181,7 +208,7 @@ export default function RegistrationPage() {
             </div>
           </div>
 
-          {/* Activity Level Radio Buttons (from Supabase ActivityLevel table) */}
+          {/* Activity Level Radio Buttons */}
           <div className="form-group">
             <label>Activity Level</label>
             <div className="radio-stack">
@@ -209,26 +236,34 @@ export default function RegistrationPage() {
             </div>
           </div>
 
-          {/* Weight Goal Radio Buttons */}
+          {/* Weight Goal Radio Buttons (Dynamic from WeightGoal table) */}
           <div className="form-group">
             <label>Weight Goal</label>
             <div className="radio-grid-3">
-              {WEIGHT_GOALS.map((goal) => (
+              {weightGoals.map((goal) => (
                 <label
-                  key={goal.value}
-                  className={`radio-card ${weightGoal === goal.value ? "selected" : ""}`}
+                  key={goal.WeightGoalID}
+                  className={`radio-card ${
+                    String(weightGoalId) === String(goal.WeightGoalID) ? "selected" : ""
+                  }`}
                 >
                   <input
                     type="radio"
-                    name="weightGoal"
-                    value={goal.value}
-                    checked={weightGoal === goal.value}
-                    onChange={(e) => setWeightGoal(e.target.value)}
+                    name="weightGoalId"
+                    value={goal.WeightGoalID}
+                    checked={String(weightGoalId) === String(goal.WeightGoalID)}
+                    onChange={(e) => setWeightGoalId(e.target.value)}
                     required
                   />
                   <div className="radio-info">
-                    <span className="radio-title">{goal.label}</span>
-                    <span className="radio-desc">{goal.desc}</span>
+                    <span className="radio-title">{goal.GoalName}</span>
+                    <span className="radio-desc">
+                      {goal.CalorieAdjustment > 0
+                        ? `+${goal.CalorieAdjustment} kcal surplus`
+                        : goal.CalorieAdjustment < 0
+                        ? `${goal.CalorieAdjustment} kcal deficit`
+                        : "Maintain current calories"}
+                    </span>
                   </div>
                 </label>
               ))}
@@ -262,6 +297,7 @@ export default function RegistrationPage() {
             {loading ? "Saving Profile..." : "Complete Registration"}
           </button>
         </form>
+        
       </div>
     </div>
   );
